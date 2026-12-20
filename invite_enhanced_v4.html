@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#304321">
+<title>Тойға шақырыў</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+:root{--green:#304321;--paper:#f8f7f2;--gold:#d9c99b;--serif:"Cormorant Garamond",Georgia,serif;--script:"Marck Script","Cormorant Garamond",cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#e7e4da;color:var(--green);font-family:var(--serif);text-align:center}
+body.locked{height:100vh;overflow:hidden}
+#readingProgress{position:fixed;top:0;left:0;width:0;height:4px;background:var(--gold);z-index:80;box-shadow:0 0 8px #d9c99b88}
+#topBtn{position:fixed;right:max(14px,calc((100vw - 520px)/2 + 14px));bottom:18px;z-index:35;width:44px;height:44px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:22px;box-shadow:0 5px 18px #0003;opacity:0;visibility:hidden;transform:translateY(10px);transition:.25s;cursor:pointer}
+#topBtn.show{opacity:1;visibility:visible;transform:none}
+.rsvp-form{max-width:340px;margin:22px auto 0;text-align:left}
+.rsvp-form label{display:block;font:15px sans-serif;letter-spacing:.03em;margin:12px 0 6px;color:#59624d}
+.rsvp-form input,.rsvp-form select{width:100%;padding:12px 3px;border:0;border-bottom:1px solid #9a9b8c;background:transparent;color:var(--green);font:19px var(--serif);border-radius:0}
+.rsvp-form input:focus,.rsvp-form select:focus{outline:0;border-bottom:2px solid var(--green)}
+.rsvp-form .hint{font:12px sans-serif;color:#7a806e;margin-top:7px}
+.note.error{color:#a33}
+.page{width:min(100%,520px);margin:auto;overflow:hidden;background:var(--paper);box-shadow:0 0 45px #1b24151a}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.ph{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 35%,#4d6a30,#1f2c12 75%)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph.empty::after{content:"Фото: " attr(data-file);position:absolute;left:0;right:0;bottom:20px;font:300 13px sans-serif;color:#ffffff90}
+
+.hero{position:relative;z-index:3;height:clamp(560px,135vw,700px);border-radius:0 0 48% 48%/0 0 10% 10%;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#0006,#0000 48%,#0003)}
+.hero-title{position:absolute;z-index:2;left:0;right:0;top:25%;text-shadow:0 2px 18px #0007}
+.hero-title small{display:block;font:300 15px sans-serif;letter-spacing:.2em;margin-bottom:10px}
+.hero-title h1{font:400 clamp(54px,16vw,80px)/1.02 var(--script)}
+.hero-title h1 i{display:block;font:italic 400 1.4em/.9 var(--serif);opacity:.5}
+#sound{position:absolute;z-index:3;bottom:46px;left:50%;transform:translateX(-50%);width:54px;height:54px;border:0;border-radius:50%;background:#050505;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 0 26px #fff6}
+#sound.on{display:flex}
+
+.invite{position:relative;z-index:2;margin:-118px 10.5% 0;background:var(--green);color:#fffaf0;padding:145px 22px 64px;border-radius:48% 48% 42% 42%/5% 5% 9% 9%}
+.eyebrow{font-size:28px;letter-spacing:2px;text-transform:uppercase}
+.rule{height:1px;width:66%;background:#e6dfcb;margin:30px auto}
+.invite h2{font:400 40px/1.2 var(--script);margin-bottom:16px}
+.invite p{font-size:20px;line-height:1.5;margin:12px 0}
+.names{font:400 clamp(40px,12vw,54px)/1.1 var(--script);margin:18px 0}
+.month{font:400 clamp(48px,15vw,66px) var(--script);margin-top:12px}
+.calendar{margin:10px auto 0;max-width:330px;display:grid;grid-template-columns:repeat(7,1fr);gap:12px 4px;font-size:17px}
+.calendar .wd{font:12px sans-serif;opacity:.75}
+.calendar .heart{position:relative}
+.calendar .heart::after{content:"♡";position:absolute;font-size:50px;left:50%;top:50%;transform:translate(-50%,-56%);animation:beat 1.4s infinite}
+.calendar .heart b{position:relative;z-index:1;font-weight:400}
+@keyframes beat{0%,100%{transform:translate(-50%,-56%) scale(1)}50%{transform:translate(-50%,-56%) scale(1.18)}}
+.rings{width:84px;height:52px;color:var(--gold);margin:34px auto 0;display:block;transform-box:fill-box;transform-origin:center}
+.pill{display:inline-block;margin-top:22px;padding:13px 32px;border-radius:40px;background:#fffdf7;color:var(--green);font:500 17px var(--serif);letter-spacing:1px;text-decoration:none;border:0;cursor:pointer;box-shadow:0 0 18px #fff6;transition:transform .15s}
+.pill:active{transform:scale(.97)}
+.pill.ghost{background:transparent;color:#fffaf0;border:1px solid #e6dfcb;box-shadow:none;font-size:15px;padding:10px 24px;margin-top:26px}
+
+.photo{height:clamp(430px,113vw,590px);margin-top:-65px;z-index:1;border-radius:0 0 45% 45%/0 0 9% 9%}
+
+.place{padding:55px 30px 20px}
+.venue{background:var(--green);color:#fffaf0;border-radius:0 0 48% 48%/0 0 12% 12%;padding:50px 20px 50px;max-width:360px;margin:auto}
+.venue .dw{font:300 15px sans-serif;letter-spacing:.18em;color:#c9d3b0;text-transform:uppercase}
+.venue .dd{font:400 clamp(38px,11vw,46px)/1.15 var(--script);margin:6px 0}
+.venue .tm{font-size:24px;margin-bottom:22px}
+.venue h2{font-size:25px;line-height:1.5;font-weight:500;letter-spacing:1px}
+.hosts{padding:30px 25px 40px}
+.hosts .label{font-size:26px;letter-spacing:2px;color:#151515;text-transform:uppercase}
+.hosts .hn{font:400 clamp(36px,10.5vw,46px)/1.2 var(--script);margin:16px 0 0}
+
+.timeline{padding:30px 0 0}
+.timeline h2{font:400 clamp(44px,13vw,54px) var(--script);margin-bottom:10px}
+.track{position:relative;max-width:420px;margin:0 auto}
+.track svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.track .base{fill:none;stroke:var(--green);stroke-width:2;opacity:.22}
+.track .prog{fill:none;stroke:var(--green);stroke-width:2}
+.track svg.heartpin{inset:auto;left:0;top:0;width:72px;height:66px;margin:-33px 0 0 -36px;z-index:2;will-change:transform;filter:drop-shadow(0 6px 10px #0003)}
+.ev{position:absolute;width:62%;transform:translateY(-50%);color:#151810;text-transform:uppercase;font-size:20px;line-height:1.3;letter-spacing:.04em;opacity:.3;transition:opacity .5s}
+.ev.on{opacity:1}
+.ev strong{display:block;font:400 clamp(40px,12vw,50px)/1.1 var(--script);color:var(--green);text-transform:none;letter-spacing:0}
+
+.countdown{padding:46px 18px 100px;color:#fff}
+.countdown::before{content:"";position:absolute;inset:0;z-index:1;background:#17210b73}
+.countdown > div{position:relative;z-index:2}
+.countdown h2{font-size:25px;letter-spacing:1px;font-weight:500;margin-bottom:26px;text-transform:uppercase}
+.clock{display:flex;justify-content:center;align-items:flex-start;gap:8px;font-family:Arial,sans-serif}
+.clock div{min-width:56px}
+.clock b{display:block;font-size:24px;font-weight:300;border:2px solid #fff;border-radius:50%;width:50px;height:50px;line-height:46px;margin:auto;font-variant-numeric:tabular-nums}
+.clock small{display:block;font-size:12px;margin-top:6px}
+
+.rsvp{position:relative;z-index:2;margin-top:-50px;background:var(--paper);padding:62px 30px 56px;border-radius:48% 48% 22% 22%/6% 6% 8% 8%}
+.rsvp h2{font:400 clamp(40px,12vw,54px)/1.1 var(--script);margin-bottom:14px}
+.rsvp p{font-size:20px;line-height:1.45;max-width:340px;margin:0 auto}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.go{padding:14px 30px;background:var(--green);color:#fff;border:0;border-radius:40px;font:19px var(--serif);cursor:pointer;box-shadow:0 8px 20px #0003;transition:transform .15s}
+.go:active{transform:scale(.97)}
+.go.alt{background:transparent;color:var(--green);border:1px solid var(--green);box-shadow:none}
+.share{margin-top:22px;background:none;border:0;color:var(--green);font:19px var(--serif);text-decoration:underline;cursor:pointer}
+.note{font:14px sans-serif;min-height:20px;margin-top:10px;color:#4d6a30}
+
+.bouquet{height:clamp(380px,100vw,520px);margin-top:-20px}
+.footer{padding:38px 15px 50px;font-size:19px}
+.footer .script{font:400 42px var(--script);display:block;margin-top:6px}
+.footer .cr{font:300 14px sans-serif;margin-top:14px;opacity:.7}
+
+#cover{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#4d6a30,#1f2c12 75%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;transition:opacity .8s,visibility .8s}
+#cover.hide{opacity:0;visibility:hidden}
+#cover .rings{margin:16px auto 6px}
+#cover h1{font:400 clamp(46px,14vw,72px)/1.05 var(--script);margin-bottom:6px}
+#cover h1 i{display:block;font:italic 400 .6em var(--serif);opacity:.6}
+.gold-dust{position:fixed;z-index:58;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff8d9 0%,#e8c66e 35%,#d4a83b55 70%,transparent 100%);box-shadow:0 0 9px 2px #e8c66e88;animation:dustDrift var(--dur) ease-out forwards}
+@keyframes dustDrift{0%{opacity:0;transform:translate3d(0,0,0) scale(.25)}15%{opacity:.95}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(1.35)}}
+.letter-in{display:inline-block;opacity:0;transform:translateY(22px) rotateX(-65deg);transform-origin:50% 100%;will-change:transform,opacity}
+@keyframes ringTurn{0%{transform:rotate(0) scale(1)}45%{transform:rotate(180deg) scale(1.12)}100%{transform:rotate(360deg) scale(1)}}
+.fly{position:fixed;bottom:-40px;z-index:40;pointer-events:none;color:#f2e6c9;opacity:.7;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-115vh) rotate(var(--r));opacity:0}}
+.pop{position:fixed;z-index:60;pointer-events:none;color:var(--gold);animation:pop .9s ease-out forwards}
+.trail-heart{position:fixed;z-index:55;pointer-events:none;color:#d9c99b;font-size:18px;line-height:1;animation:trailFade .85s ease-out forwards;text-shadow:0 2px 8px #0003}
+@keyframes trailFade{to{transform:translateY(-24px) rotate(22deg) scale(.25);opacity:0}}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) scale(.4);opacity:0}}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body class="locked">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="rg" viewBox="0 0 80 52" fill="none" stroke="currentColor" stroke-width="1.6">
+    <circle cx="29" cy="32" r="16"/><circle cx="51" cy="32" r="16"/><path d="M29 3l5 6-5 6-5-6z" fill="currentColor" fill-opacity=".4"/>
+  </symbol>
+</svg>
+
+<div id="cover">
+  <p id="coverSmall" style="font:300 14px sans-serif;letter-spacing:.2em;color:#c9d3b0"></p>
+  <svg class="rings"><use href="#rg"/></svg>
+  <h1 id="coverNames"></h1>
+  <button class="pill" id="openBtn" type="button"></button>
+</div>
+
+<div id="readingProgress" aria-hidden="true"></div>
+<main class="page" id="app"></main>
+<button id="topBtn" type="button" aria-label="Жоғарыға көтерілу" title="Жоғарыға">↑</button>
+<audio id="song" loop></audio>
+
+<script>
+/* =========================================================
+   ВСЁ, ЧТО НУЖНО МЕНЯТЬ ДЛЯ НОВОЙ ВИЗИТКИ, ЛЕЖИТ ЗДЕСЬ
+   ========================================================= */
+const CONFIG = {
+  groom: "Саид",
+  bride: "Диана",
+  date: "2027-01-06",            // ГГГГ-ММ-ДД
+  time: "18:00",
+  tz: "+05:00",                  // Каракалпакстан
+  hosts: "Жолдасбаевлар шаңарағы",
+  matchmakers: "",               // беташар, если нужен
+  city: "Хожели қаласы",
+  venue: "«Роял» ресторан",
+  hall: "",
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=Royal+restoran+Xojeli+Karakalpakstan",
+  program: [                     // любое количество пунктов, дорожка подстроится сама
+    { time: "16:30", text: "Мийманлардың жыйналыўы" },
+    { time: "17:00", text: "Беташар" },
+    { time: "18:00", text: "Тойдын Басланыуы" }
+  ],
+  invitation: "Сизлерди өмиримиздеги ең бахытлы күнлердиң бири — әзиз перзентлеримиз Саид пенен Диананың үлкен өмирге қәдем қойып, шаңарақ қурыў тойына мирәт етемиз!Жас жубайларға ақ пәтияңызды берип, қуанышымызға ортақ болыўыңызды шын жүректен тилеймиз!.",
+  credit: "",
+  // Фото лежат рядом с invite.html: 1 первый экран, 2 пара, 3 фон таймера, 4 букет внизу
+  photos: ["photo1.jpg", "photo2.jpg", "photo3.jpg", "photo4.jpg"],
+  focus: ["center 38%", "center 45%", "center", "center 60%"],
+  audio: "https://said-diana-060127.silveryparsnip128.chatgpt.site/qolymnan-usta.mp3", // лучше скачать mp3 и написать "music.mp3"
+  whatsapp: "",                  // пусто = гость сам выберет чат. Или "998901234567"
+  hearts: true
+};
+
+/* Все тексты страницы на каракалпакском (кириллица) */
+const T = {
+  coverSmall: "сизге арналған шақырыў",
+  open: "Шақырыўды ашыў",
+  invite: "Тойға шақырыў",
+  dear: "Қәдирли мийманлар!",
+  hostsLabel: "Той ийелери",
+  hostsMm: "Беташар рәсими",
+  at: "Саат",
+  map: "Картадан көриў ↗",
+  addCal: "Күнтизбеге қосыў",
+  program: "Той бағдарламасы",
+  until: "Тойға шекем",
+  units: ["күн", "саат", "минут", "секунд"],
+  meet: "Тойда ушырасқанша!",
+  rsvp: "Қатнасыўыңызды хабарлаў ушын той ийесиниң WhatsApp чатын таңлаң.",
+  yes: "Келемен",
+  no: "Келе алмайман",
+  msgYes: "Тойға келемен.",
+  msgNo: "Өкиниш пенен, келе алмайман.",
+  share: "Шақырыўды жибериў ↗",
+  copied: "Сілтеме көшерилди!",
+  closing: "Ҳүрмет пенен,",
+  greet: n => `Қәдирли ${n}!`,
+  wedding: "тойы",
+  months: ["Январь","Ақпан","Наўрыз","Сәўир","Мамыр","Маўсым","Шилде","Тамыз","Қырқүйек","Қазан","Қараша","Желтоқсан"],
+  weekdays: ["Екшенби","Дүйсенби","Сейсенби","Сәрсенби","Пайшенби","Жума","Шенби"], // с воскресенья
+  wdShort: ["Дй","Сй","Ср","Пй","Жм","Шн","Ек"]                                      // с понедельника
+};
+/* ========================================================= */
+
+const C = CONFIG;
+const [Y, M, D] = C.date.split("-").map(Number);
+const target = new Date(`${C.date}T${C.time}:00${C.tz}`);
+const weekdayName = T.weekdays[new Date(Y, M - 1, D).getDay()];
+const $ = id => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const guest = new URLSearchParams(location.search).get("guest");
+const ON = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>`;
+const OFF = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`;
+
+const file = i => C.photos[i] || `photo${i + 1}.jpg`;
+const img = (i, alt = "") => C.photos[i]
+  ? `<img src="${C.photos[i]}" alt="${alt}" style="object-position:${C.focus[i] || "center"}" onerror="this.parentElement.classList.add('empty');this.remove()">` : "";
+const ph = (i, cls, inner = "", alt = "", tag = "div") =>
+  `<${tag} class="ph ${cls}${C.photos[i] ? "" : " empty"}" data-file="${file(i)}">${img(i, alt)}${inner}</${tag}>`;
+
+function calendarHTML() {
+  const first = (new Date(Y, M - 1, 1).getDay() + 6) % 7;
+  const days = new Date(Y, M, 0).getDate();
+  let h = T.wdShort.map(w => `<span class="wd">${w}</span>`).join("") + "<span></span>".repeat(first);
+  for (let i = 1; i <= days; i++) h += i === D ? `<span class="heart"><b>${i}</b></span>` : `<span>${i}</span>`;
+  return h;
+}
+
+const dd = String(D).padStart(2, "0"), mm = String(M).padStart(2, "0");
+
+$("app").innerHTML = `
+${ph(0, "hero", `<div class="hero-title"><small>${dd} · ${mm} · ${Y}</small>
+    <h1>${C.groom}<i>&amp;</i>${C.bride}</h1></div>
+  <button id="sound" type="button" aria-label="Музыка">${OFF}</button>`, `${C.groom} ҳәм ${C.bride}`, "header")}
+
+<section class="invite reveal">
+  <p class="eyebrow">${T.invite}</p><div class="rule"></div>
+  <p class="script" id="greet" style="font:400 32px var(--script);min-height:1.2em"></p>
+  <h2>${T.dear}</h2>
+  <p>${C.invitation}</p>
+  <div class="names">${C.groom} &amp; ${C.bride}</div>
+  <div class="rule"></div>
+  <div class="month">${T.months[M-1]}</div>
+  <div class="calendar" aria-label="${T.months[M-1]} ${Y}">${calendarHTML()}</div>
+  <button class="pill ghost" id="calBtn" type="button">${T.addCal}</button>
+  <svg class="rings"><use href="#rg"/></svg>
+</section>
+
+${ph(1, "photo", "", `${C.groom} ҳәм ${C.bride}`)}
+
+<section class="place reveal"><div class="venue">
+  <p class="dw">${weekdayName}</p>
+  <p class="dd">${D} ${T.months[M-1].toLowerCase()} ${Y}</p>
+  <p class="tm">${T.at} ${C.time}</p>
+  <h2>${C.city}<br>${C.venue}${C.hall ? `<br>${C.hall}` : ""}</h2>
+  <a class="pill" href="${C.mapUrl}" target="_blank" rel="noopener">${T.map}</a>
+</div></section>
+
+<section class="hosts reveal">
+  <div class="label">${T.hostsLabel}</div><div class="hn">${C.hosts}</div>
+  ${C.matchmakers ? `<div class="label" style="margin-top:30px">${T.hostsMm}</div><div class="hn">${C.matchmakers}</div>` : ""}
+</section>
+
+${C.program.length ? `<section class="timeline"><h2 class="reveal">${T.program}</h2>
+  <div class="track" id="track">
+    <svg id="trackSvg" aria-hidden="true"><path class="base" id="pathBase"/><path class="prog" id="pathProg"/></svg>
+    ${C.program.map(p => `<div class="ev"><strong>${p.time}</strong>${p.text}</div>`).join("")}
+    <svg class="heartpin" id="heartpin" viewBox="0 0 24 22" aria-hidden="true"><path fill="#304321" d="M12 21C5 15 1 11.500 1 7.200 1 4 3.500 2 6.200 2c2.300 0 4.200 1.300 5.800 3.400C13.600 3.300 15.500 2 17.800 2 20.500 2 23 4 23 7.200 23 11.500 19 15 12 21z"/></svg>
+  </div></section>` : ""}
+
+${ph(2, "countdown", `<div class="reveal"><h2>${T.until}</h2>
+  <div class="clock" role="timer">
+    <div><b id="d">00</b><small>${T.units[0]}</small></div><div style="min-width:0;padding-top:10px">:</div>
+    <div><b id="h">00</b><small>${T.units[1]}</small></div><div style="min-width:0;padding-top:10px">:</div>
+    <div><b id="m">00</b><small>${T.units[2]}</small></div><div style="min-width:0;padding-top:10px">:</div>
+    <div><b id="s">00</b><small>${T.units[3]}</small></div>
+  </div></div>`)}
+
+<section class="rsvp reveal">
+  <h2>${T.meet}</h2>
+  <p>${T.rsvp}</p>
+  <div class="rsvp-form">
+    <label for="rsvpName">Атыңыз / Ф.И.О.</label>
+    <input id="rsvpName" name="guestName" type="text" maxlength="70" autocomplete="name" placeholder="Атыңызды жазыңыз">
+    <p class="hint">Жауабыңыз WhatsApp арқылы той иелеріне жіберіледі.</p>
+  </div>
+  <div class="btns">
+    <button class="go" id="yes" type="button">${T.yes}</button>
+    <button class="go alt" id="no" type="button">${T.no}</button>
+  </div>
+  <button class="share" id="shareBtn" type="button">${T.share}</button>
+  <p class="note" id="note" role="status"></p>
+</section>
+
+${ph(3, "bouquet", "", "")}
+<footer class="footer"><span class="script">${C.hosts}</span>${C.credit ? `<p class="cr">${C.credit}</p>` : ""}</footer>`;
+
+document.title = `${C.groom} & ${C.bride} | ${dd}.${mm}.${Y}`;
+$("coverSmall").textContent = T.coverSmall;
+$("openBtn").textContent = T.open;
+$("coverNames").innerHTML = `${C.groom}<i>&amp;</i>${C.bride}`;
+if (guest) $("greet").textContent = T.greet(guest);
+
+/* Золотая пыль, поочерёдное появление букв и вращение колец — Web Animations API */
+function goldDust(x = innerWidth / 2, y = innerHeight * .42, count = 34) {
+  if (reduced || document.hidden) return;
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("i");
+    const size = 2 + Math.random() * 4;
+    dot.className = "gold-dust";
+    dot.style.cssText = `left:${x + (Math.random() - .5) * 190}px;top:${y + (Math.random() - .5) * 90}px;width:${size}px;height:${size}px;--dx:${(Math.random() - .5) * 210}px;--dy:${-35 - Math.random() * 150}px;--dur:${900 + Math.random() * 1300}ms`;
+    dot.addEventListener("animationend", () => dot.remove(), { once: true });
+    document.body.appendChild(dot);
+  }
+}
+function revealLetters(el, delay = 0) {
+  if (!el || reduced) return;
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  let index = 0;
+  nodes.forEach(node => {
+    const frag = document.createDocumentFragment();
+    [...node.textContent].forEach(char => {
+      const span = document.createElement("span"); span.className = "letter-in"; span.textContent = char === " " ? "\u00a0" : char;
+      span.style.animationDelay = `${delay + index * 75}ms`;
+      span.animate([{opacity:0,transform:"translateY(22px) rotateX(-65deg)"},{opacity:1,transform:"translateY(0) rotateX(0)"}], {duration:850,delay:delay + index * 75,easing:"cubic-bezier(.2,.75,.2,1)",fill:"both"});
+      frag.appendChild(span); index++;
+    });
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+function turnRings() {
+  if (reduced) return;
+  document.querySelectorAll(".rings").forEach((ring, i) => ring.animate(
+    [{transform:"rotate(0deg) scale(1)"},{transform:"rotate(180deg) scale(1.12)"},{transform:"rotate(360deg) scale(1)"}],
+    {duration:2600,delay:i*180,easing:"cubic-bezier(.45,0,.55,1)",iterations:1}
+  ));
+}
+revealLetters($("coverNames"), 250);
+revealLetters(document.querySelector(".hero-title h1"), 500);
+if (!reduced) {
+  goldDust();
+  setInterval(() => { if (!$ ("cover").classList.contains("hide")) goldDust(); }, 1450);
+}
+
+/* Таймер */
+const pad = n => String(n).padStart(2, "0");
+function tick() {
+  const t = Math.max(0, Math.floor((target - new Date()) / 1000));
+  $("d").textContent = pad(Math.floor(t / 86400));
+  $("h").textContent = pad(Math.floor(t % 86400 / 3600));
+  $("m").textContent = pad(Math.floor(t % 3600 / 60));
+  $("s").textContent = pad(t % 60);
+}
+tick(); setInterval(tick, 1000);
+
+/* Сердечки */
+function flyHeart() {
+  if (reduced || document.hidden) return;
+  const el = document.createElement("span");
+  el.className = "fly"; el.textContent = "♥";
+  el.style.left = Math.random() * 100 + "vw";
+  el.style.fontSize = 12 + Math.random() * 22 + "px";
+  el.style.animationDuration = 7 + Math.random() * 6 + "s";
+  el.style.setProperty("--r", (Math.random() * 80 - 40) + "deg");
+  el.addEventListener("animationend", () => el.remove());
+  document.body.appendChild(el);
+}
+function burst(x, y, n = 14) {
+  if (reduced) return;
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("span");
+    const a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 110;
+    el.className = "pop"; el.textContent = "♥";
+    el.style.left = x + "px"; el.style.top = y + "px";
+    el.style.fontSize = 14 + Math.random() * 18 + "px";
+    el.style.setProperty("--x", Math.cos(a) * r + "px");
+    el.style.setProperty("--y", Math.sin(a) * r + "px");
+    el.addEventListener("animationend", () => el.remove());
+    document.body.appendChild(el);
+  }
+}
+
+/* Нежный след из сердечек за курсором (на телефонах не мешает прокрутке) */
+let lastTrailAt = 0;
+let lastTrailX = -100, lastTrailY = -100;
+document.addEventListener("pointermove", e => {
+  if (reduced || document.hidden || e.pointerType === "touch") return;
+  const now = performance.now();
+  const moved = Math.hypot(e.clientX - lastTrailX, e.clientY - lastTrailY);
+  if (now - lastTrailAt < 85 || moved < 18) return;
+  lastTrailAt = now;
+  lastTrailX = e.clientX;
+  lastTrailY = e.clientY;
+  const heart = document.createElement("span");
+  heart.className = "trail-heart";
+  heart.textContent = Math.random() > .25 ? "♥" : "♡";
+  heart.style.left = (e.clientX - 7) + "px";
+  heart.style.top = (e.clientY - 5) + "px";
+  heart.style.fontSize = (12 + Math.random() * 12) + "px";
+  document.body.appendChild(heart);
+  heart.addEventListener("animationend", () => heart.remove(), { once: true });
+}, { passive: true });
+
+/* Дополнительный салют сердечек при двойном нажатии */
+document.addEventListener("dblclick", e => {
+  if (!document.body.classList.contains("locked")) burst(e.clientX, e.clientY, 24);
+});
+document.addEventListener("click", e => { if (!document.body.classList.contains("locked")) burst(e.clientX, e.clientY, 6); });
+
+/* Появление при прокрутке */
+const io = new IntersectionObserver(l => l.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+}), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* Программа: дорожка-змейка, сердце едет по ней при прокрутке */
+(function () {
+  const track = $("track"); if (!track) return;
+  const evs = [...track.querySelectorAll(".ev")], n = evs.length;
+  const prog = $("pathProg"), base = $("pathBase"), heart = $("heartpin"), svg = $("trackSvg");
+  let W, H, len, cur = 0, goal = 0;
+
+  function update(jump) {
+    const r = track.getBoundingClientRect();
+    goal = Math.min(1, Math.max(0, (innerHeight * .6 - r.top) / r.height));
+    if (jump || reduced) cur = goal;
+  }
+  function build() {
+    W = track.clientWidth; H = n * 240 + 40;
+    track.style.height = H + "px";
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const A = W * .28; let d = "";
+    for (let k = 0; k <= 240; k++) {            // волна: n полуволн, начало и конец по центру
+      const t = k / 240;
+      d += (k ? "L" : "M") + (W / 2 - A * Math.sin(Math.PI * n * t)).toFixed(1) + " " + (t * H).toFixed(1);
+    }
+    base.setAttribute("d", d); prog.setAttribute("d", d);
+    len = prog.getTotalLength();
+    prog.style.strokeDasharray = len;
+    evs.forEach((el, i) => {                    // текст стоит с противоположной от изгиба стороны
+      el.style.top = ((i + .5) / n * H) + "px";
+      el.style.left = i % 2 ? "4%" : "34%";
+      el.style.textAlign = "center";
+    });
+    update(true);
+  }
+  function frame() {
+    cur += (goal - cur) * .12;                  // плавное движение к цели
+    const pt = prog.getPointAtLength(cur * len);
+    heart.style.transform = `translate(${pt.x}px,${pt.y}px)`;
+    prog.style.strokeDashoffset = len * (1 - cur);
+    evs.forEach((el, i) => el.classList.toggle("on", cur >= (i + .5) / n - .06));
+    requestAnimationFrame(frame);
+  }
+  addEventListener("scroll", () => update(false), { passive: true });
+  addEventListener("resize", build);
+  build(); frame();
+})();
+
+/* Музыка */
+const song = $("song"), sb = $("sound");
+if (C.audio) {
+  song.src = C.audio; sb.classList.add("on");
+  sb.onclick = () => { if (song.paused) { song.play(); sb.innerHTML = ON; } else { song.pause(); sb.innerHTML = OFF; } };
+}
+
+/* Обложка */
+$("openBtn").onclick = e => {
+  $("cover").classList.add("hide");
+  document.body.classList.remove("locked");
+  updateScrollUI();
+  burst(e.clientX, e.clientY, 22);
+  goldDust(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 70);
+  turnRings();
+  if (C.audio) song.play().then(() => sb.innerHTML = ON).catch(() => {});
+  if (C.hearts) setInterval(flyHeart, 900);
+};
+
+/* Добавить в календарь (.ics) */
+$("calBtn").onclick = () => {
+  const fmt = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const end = new Date(target.getTime() + 5 * 3600 * 1000);
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT","DTSTART:" + fmt(target),"DTEND:" + fmt(end),
+    `SUMMARY:${C.groom} & ${C.bride} ${T.wedding}`,`LOCATION:${C.city}, ${C.venue}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  a.download = "toy.ics"; a.click();
+};
+
+/* Ответ гостя: открывается WhatsApp с готовым сообщением.
+   Если номер не указан, гость сам выбирает чат хозяина тоя. */
+function reply(answer) {
+  const name = $("rsvpName").value.trim() || guest || "";
+  if (!name) {
+    $("note").textContent = "Өтінемиз, атыңызды жазыңыз.";
+    $("note").classList.add("error");
+    $("rsvpName").focus();
+    return;
+  }
+  $("note").classList.remove("error");
+  const who = `${name}: `;
+  const text = `${C.groom} & ${C.bride} ${T.wedding}. ${who}${answer}`;
+  const phone = String(C.whatsapp || "").replace(/\\D/g, "");
+  const url = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+  const win = window.open(url, "_blank", "noopener,noreferrer");
+  if (!win) $("note").textContent = "WhatsApp ашылмады. Браузерде қалқымалы терезелерге рұқсат бериң.";
+  else $("note").textContent = "WhatsApp-та хабарламаны жибериўди растаңыз.";
+}
+if (guest) $("rsvpName").value = guest;
+$("yes").onclick = e => { burst(e.clientX, e.clientY, 20); reply(T.msgYes); };
+$("no").onclick = () => reply(T.msgNo);
+
+/* Поделиться приглашением */
+$("shareBtn").onclick = async () => {
+  const data = { title: document.title, text: `${C.groom} & ${C.bride} ${T.wedding}`, url: location.href };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else { await navigator.clipboard.writeText(location.href); $("note").textContent = T.copied; }
+  } catch (e) {}
+};
+/* Прогресс прокрутки и кнопка возврата наверх */
+const progressBar = $("readingProgress");
+const topBtn = $("topBtn");
+let scrollTicking = false;
+function updateScrollUI() {
+  const maxScroll = document.documentElement.scrollHeight - innerHeight;
+  const percent = maxScroll > 0 ? (scrollY / maxScroll) * 100 : 0;
+  progressBar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+  topBtn.classList.toggle("show", scrollY > 500 && !document.body.classList.contains("locked"));
+  scrollTicking = false;
+}
+addEventListener("scroll", () => {
+  if (!scrollTicking) {
+    requestAnimationFrame(updateScrollUI);
+    scrollTicking = true;
+  }
+}, { passive: true });
+addEventListener("resize", updateScrollUI);
+topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }));
+updateScrollUI();
+
+/* Удобное управление музыкой с доступным состоянием кнопки */
+if (sb) {
+  sb.setAttribute("aria-pressed", "false");
+  const syncSoundState = () => {
+    const playing = !song.paused;
+    sb.setAttribute("aria-pressed", String(playing));
+    sb.setAttribute("aria-label", playing ? "Музыканы өшириў" : "Музыканы қосыў");
+  };
+  song.addEventListener("play", syncSoundState);
+  song.addEventListener("pause", syncSoundState);
+}
+
+</script>
+</body>
+</html>
